@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#ffeef6">
+<title>李湘，快回答我 ♡</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif;
+    color:#4a3344;
+    background:linear-gradient(160deg,#ffeef6 0%,#f7e9ff 42%,#e9f4ff 100%);
+    background-attachment:fixed;
+    min-height:100dvh;
+    display:flex;align-items:center;justify-content:center;
+    padding:20px 16px calc(20px + env(safe-area-inset-bottom));
+    overflow-x:hidden;
+    position:relative;
+  }
+  /* 漂浮的小爱心背景 */
+  .bg{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .bg i{
+    position:absolute;bottom:-60px;font-style:normal;
+    font-size:22px;opacity:.55;
+    animation:float linear infinite;
+  }
+  @keyframes float{
+    0%{transform:translateY(0) rotate(0deg);opacity:0}
+    10%{opacity:.6}
+    90%{opacity:.5}
+    100%{transform:translateY(-115vh) rotate(30deg);opacity:0}
+  }
+  .blob{position:fixed;border-radius:50%;filter:blur(60px);opacity:.55;pointer-events:none;z-index:0}
+  .b1{width:340px;height:340px;background:#ffc9e0;top:-120px;left:-110px}
+  .b2{width:300px;height:300px;background:#c9d8ff;bottom:-120px;right:-100px}
+
+  .card{
+    position:relative;z-index:2;
+    width:100%;max-width:460px;
+    background:rgba(255,255,255,.82);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid rgba(255,255,255,.9);
+    border-radius:28px;
+    padding:34px 24px 30px;
+    box-shadow:0 22px 55px rgba(190,120,175,.22),0 2px 8px rgba(190,120,175,.10);
+    animation:pop .45s cubic-bezier(.2,.9,.3,1.3);
+  }
+  @keyframes pop{from{opacity:0;transform:scale(.94) translateY(14px)}to{opacity:1;transform:none}}
+
+  .step{display:none;text-align:center}
+  .step.active{display:block;animation:pop .4s cubic-bezier(.2,.9,.3,1.3)}
+
+  .avatar{
+    width:78px;height:78px;margin:0 auto 16px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:40px;line-height:1;
+    background:linear-gradient(140deg,#ffe3f1,#e9dcff);
+    box-shadow:0 10px 24px rgba(214,150,215,.28),inset 0 0 0 3px rgba(255,255,255,.85);
+    animation:bob 3.2s ease-in-out infinite;
+  }
+  .avatar.small{width:60px;height:60px;font-size:30px;margin-bottom:12px}
+  @keyframes bob{
+    0%,100%{transform:translateY(0) rotate(-3deg)}
+    50%{transform:translateY(-6px) rotate(3deg)}
+  }
+
+  .badge{
+    display:inline-block;font-size:12.5px;letter-spacing:.6px;
+    padding:5px 13px;border-radius:999px;
+    background:linear-gradient(135deg,#ffd6e8,#e3d4ff);
+    color:#a2598c;margin-bottom:14px;font-weight:600;
+  }
+  h1{
+    font-size:clamp(21px,5.6vw,27px);
+    line-height:1.35;margin:0 0 8px;font-weight:800;
+    background:linear-gradient(120deg,#ff7fb6,#a97bff 70%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sub{font-size:14px;color:#9b7d92;margin:0 0 22px;line-height:1.6}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border:none;cursor:pointer;font-family:inherit;
+    font-size:17px;font-weight:700;color:#fff;
+    padding:15px 34px;border-radius:999px;
+    background:linear-gradient(135deg,#ff8fc0,#b48bff);
+    box-shadow:0 10px 24px rgba(196,120,220,.38);
+    transition:transform .12s ease,box-shadow .2s ease,left .28s cubic-bezier(.3,1.2,.5,1),top .28s cubic-bezier(.3,1.2,.5,1);
+    min-height:52px;touch-action:manipulation;
+  }
+  .btn:active{transform:scale(.96)}
+  .btn.ghost{
+    background:rgba(255,255,255,.95);color:#a97bff;
+    border:2px solid #e2cffb;
+    box-shadow:0 6px 16px rgba(180,140,220,.18);
+  }
+  .btn-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:center;position:relative;min-height:56px}
+
+  input[type=text],input[type=password],input[type=tel]{
+    width:100%;font-family:inherit;font-size:17px;color:#4a3344;text-align:left;
+    padding:15px 18px;border-radius:16px;
+    border:2px solid #f0dcf0;background:rgba(255,255,255,.96);
+    outline:none;transition:border-color .2s,box-shadow .2s;
+    margin-bottom:14px;
+  }
+  input:focus{border-color:#f3a8d4;box-shadow:0 0 0 4px rgba(243,168,212,.18)}
+  input:disabled{background:#f6f2f7;color:#b9a8b5}
+
+  .timer{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    margin:0 0 16px;font-weight:800;font-size:15px;color:#b07fa0;
+  }
+  .ring{
+    width:46px;height:46px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:17px;font-weight:800;color:#a2598c;
+    background:conic-gradient(#ff9ecb var(--deg,360deg),#f3e6f3 0);
+    position:relative;
+  }
+  .ring::after{
+    content:'';position:absolute;inset:4px;border-radius:50%;background:rgba(255,255,255,.95);
+  }
+  .ring span{position:relative;z-index:1}
+  .ring.warn{background:conic-gradient(#ff6b8a var(--deg,360deg),#f3e6f3 0);color:#e0405f}
+
+  .tip{font-size:13px;color:#b09aa9;margin-top:14px;text-align:center;line-height:1.6;min-height:18px}
+  .tip.err{color:#e8607f;font-weight:600}
+
+  /* 记录按钮 */
+  #recBtn{
+    position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:50;
+    border:none;cursor:pointer;font-family:inherit;
+    font-size:13px;font-weight:700;color:#a2598c;
+    background:rgba(255,255,255,.9);
+    padding:9px 14px;border-radius:999px;
+    box-shadow:0 6px 18px rgba(190,140,200,.22);
+    backdrop-filter:blur(8px);
+  }
+  #recBtn:active{transform:scale(.96)}
+
+  /* 弹窗 */
+  .mask{
+    position:fixed;inset:0;z-index:100;
+    background:rgba(80,40,70,.34);
+    backdrop-filter:blur(4px);
+    display:none;align-items:center;justify-content:center;padding:24px;
+  }
+  .mask.show{display:flex;animation:fade .22s ease}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .modal{
+    width:100%;max-width:380px;background:#fff;border-radius:24px;
+    padding:26px 22px;text-align:center;
+    box-shadow:0 24px 60px rgba(120,60,110,.3);
+    animation:pop .32s cubic-bezier(.2,.9,.3,1.3);
+    max-height:80dvh;overflow:auto;
+  }
+  .modal h2{margin:0 0 10px;font-size:20px;color:#a2598c}
+  .modal p{margin:0 0 18px;font-size:15px;color:#7d6478;line-height:1.6}
+
+  /* 记录表 */
+  .rec-list{text-align:left;margin:0 0 18px}
+  .rec-item{
+    padding:12px 14px;border-radius:14px;margin-bottom:10px;
+    background:#fdf7fb;border:1px solid #f5e6f2;
+  }
+  .rec-item .q{font-size:13.5px;font-weight:700;color:#8b5f80;margin-bottom:4px}
+  .rec-item .a{font-size:13.5px;color:#7d6478;word-break:break-all;line-height:1.5}
+  .ok{color:#2fa36b;font-weight:700}
+  .no{color:#e0405f;font-weight:700}
+  .na{color:#b09aa9}
+
+  /* 视频 */
+  .video-wrap{
+    display:flex;justify-content:center;margin:6px 0 4px;
+  }
+  video{
+    width:auto;max-width:100%;
+    max-height:58dvh;
+    aspect-ratio:3/4;
+    border-radius:22px;
+    background:#12060f;
+    box-shadow:0 18px 44px rgba(150,90,140,.35),0 0 0 4px rgba(255,255,255,.85);
+    object-fit:contain;
+    display:block;
+  }
+  .heart-row{font-size:20px;letter-spacing:6px;text-align:center;margin-top:16px;opacity:.85}
+  @media (prefers-reduced-motion:reduce){
+    .bg i{animation:none;display:none}
+    .card,.step,.modal{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg" id="bg"></div>
+<div class="blob b1"></div>
+<div class="blob b2"></div>
+
+<button id="recBtn">📖 记录</button>
+
+<main class="card">
+
+  <!-- 第 1 题 -->
+  <section class="step active" id="s1">
+    <div class="avatar">🐰</div>
+    <div class="badge">第 1 题 · 共 4 题</div>
+    <h1>先叫一声哥哥 ♡</h1>
+    <p class="sub">叫了才给你过哦～</p>
+    <div class="btn-row">
+      <button class="btn" id="btnYes1">哥哥</button>
+      <button class="btn ghost" id="btnNo1">不叫</button>
+    </div>
+    <div class="tip" id="tip1"></div>
+  </section>
+
+  <!-- 第 2 题 -->
+  <section class="step" id="s2">
+    <div class="avatar">🏠</div>
+    <div class="badge">第 2 题 · 共 4 题</div>
+    <h1>我住在哪里？</h1>
+    <p class="sub">这题要自己打字回答哦～</p>
+    <input type="text" id="in2" placeholder="写下你的答案..." autocomplete="off">
+    <div class="btn-row"><button class="btn" id="btn2">提交答案</button></div>
+    <div class="tip" id="tip2"></div>
+  </section>
+
+  <!-- 第 3 题 -->
+  <section class="step" id="s3">
+    <div class="avatar">📱</div>
+    <div class="badge">第 3 题 · 共 4 题</div>
+    <h1>我手机号是多少？</h1>
+    <div class="timer">
+      <div class="ring" id="ring"><span id="ringNum">20</span></div>
+      <span id="timerText">还剩 20 秒</span>
+    </div>
+    <input type="tel" id="in3" placeholder="输入手机号..." autocomplete="off" inputmode="numeric">
+    <div class="btn-row">
+      <button class="btn" id="btn3">提交答案</button>
+      <button class="btn ghost" id="btnSkip3" style="display:none">下一题 →</button>
+    </div>
+    <div class="tip" id="tip3"></div>
+  </section>
+
+  <!-- 第 4 题 / 视频 -->
+  <section class="step" id="s4">
+    <div class="avatar small">🎬</div>
+    <div class="badge">第 4 题 · 共 4 题</div>
+    <h1>最后，看完这个视频 ♡</h1>
+    <p class="sub">看完就全部通关啦～</p>
+    <div class="video-wrap">
+      <video id="vid" controls playsinline preload="auto" poster="poster.jpg" src="video.mp4"></video>
+    </div>
+    <div class="heart-row">💗 💗 💗</div>
+  </section>
+
+</main>
+
+<!-- 通用提示弹窗 -->
+<div class="mask" id="maskMsg">
+  <div class="modal">
+    <h2 id="msgTitle">提示</h2>
+    <p id="msgBody"></p>
+    <button class="btn" id="msgOk">好嘛</button>
+  </div>
+</div>
+
+<!-- 密码弹窗 -->
+<div class="mask" id="maskPwd">
+  <div class="modal">
+    <h2>🔒 需要密码</h2>
+    <p>输入密码才能查看记录</p>
+    <input type="password" id="pwdInput" placeholder="请输入密码" inputmode="numeric" autocomplete="off">
+    <div class="btn-row">
+      <button class="btn" id="pwdOk">确定</button>
+      <button class="btn ghost" id="pwdCancel">取消</button>
+    </div>
+    <div class="tip err" id="pwdTip"></div>
+  </div>
+</div>
+
+<!-- 记录弹窗 -->
+<div class="mask" id="maskRec">
+  <div class="modal">
+    <h2>📖 做题记录</h2>
+    <div class="rec-list" id="recList"></div>
+    <div class="btn-row">
+      <button class="btn" id="recClose">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var PASS = '1222';
+  var PHONES = ['17356836445','18856842760'];
+  var Q2_OK = ['你的心里','你心里','你的心里面','你心里面','心里','你的心里呀','你心里呀'];
+  var LIMIT = 20;
+
+  var rec = loadRec();
+  function blank(){
+    return {
+      q1:{noClicks:0, called:false},
+      q2:{tries:0, answers:[], ok:false},
+      q3:{ok:false, timeout:false, answer:'', used:0},
+      q4:{watched:false}
+    };
+  }
+  function loadRec(){
+    try{
+      var s = localStorage.getItem('lixiang_rec');
+      if(s){ var o = JSON.parse(s); if(o && o.q1) return o; }
+    }catch(e){}
+    return blank();
+  }
+  function saveRec(){
+    try{ localStorage.setItem('lixiang_rec', JSON.stringify(rec)); }catch(e){}
+  }
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- 背景漂浮小心心 ---------- */
+  (function hearts(){
+    var bg = $('bg'), glyphs = ['💗','💕','✨','🌸','🩷','⭐'];
+    for(var i=0;i<14;i++){
+      var e = document.createElement('i');
+      e.textContent = glyphs[i % glyphs.length];
+      e.style.left = (Math.random()*100) + '%';
+      e.style.fontSize = (14 + Math.random()*16) + 'px';
+      e.style.animationDuration = (11 + Math.random()*10) + 's';
+      e.style.animationDelay = (-Math.random()*18) + 's';
+      bg.appendChild(e);
+    }
+  })();
+
+  /* ---------- 弹窗 ---------- */
+  function showMsg(title, body){
+    $('msgTitle').textContent = title;
+    $('msgBody').textContent = body || '';
+    $('maskMsg').classList.add('show');
+  }
+  $('msgOk').addEventListener('click', function(){ $('maskMsg').classList.remove('show'); });
+
+  /* ---------- 步骤切换 ---------- */
+  function go(n){
+    ['s1','s2','s3','s4'].forEach(function(id){ $(id).classList.remove('active'); });
+    $('s'+n).classList.add('active');
+    if(n === 3) startTimer();
+  }
+
+  /* ---------- 第 1 题 ---------- */
+  var noClicks = rec.q1.noClicks;
+  var noBtn = $('btnNo1');
+
+  noBtn.addEventListener('click', function(){
+    noClicks++;
+    rec.q1.noClicks = noClicks;
+    saveRec();
+
+    if(noClicks > 3){
+      noBtn.style.display = 'none';
+      $('tip1').textContent = '只剩「哥哥」可以点了';
+      $('tip1').classList.add('err');
+      showMsg('别挣扎了李湘快叫', '乖乖点「哥哥」吧 ♡');
+      return;
+    }
+    jump(noBtn);
+    $('tip1').textContent = '点了 ' + noClicks + ' 次「不叫」了…再点就没了哦';
+  });
+
+  function jump(btn){
+    var pad = 14;
+    var w = btn.offsetWidth, h = btn.offsetHeight;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var maxX = Math.max(pad, vw - w - pad);
+    var maxY = Math.max(pad, vh - h - pad);
+    var g = $('btnYes1').getBoundingClientRect();
+    var x, y, i = 0;
+    do{
+      x = pad + Math.random() * (maxX - pad);
+      y = pad + Math.random() * (maxY - pad);
+      i++;
+    } while(i < 60 && !(x + w < g.left - 20 || x > g.right + 20 || y + h < g.top - 20 || y > g.bottom + 20));
+
+    if(!btn.dataset.moved){
+      var r = btn.getBoundingClientRect();
+      btn.style.position = 'fixed';
+      btn.style.left = r.left + 'px';
+      btn.style.top = r.top + 'px';
+      btn.style.margin = '0';
+      btn.dataset.moved = '1';
+      void btn.offsetWidth;
+    }
+    btn.style.left = x + 'px';
+    btn.style.top = y + 'px';
+  }
+
+  $('btnYes1').addEventListener('click', function(){
+    rec.q1.called = true;
+    saveRec();
+    go(2);
+    setTimeout(function(){ $('in2').focus(); }, 260);
+  });
+
+  /* ---------- 第 2 题 ---------- */
+  function norm(s){
+    return String(s || '')
+      .replace(/[\s\u3000]/g,'')
+      .replace(/[，,。.！!？?、~～：:；;'"“”‘’（）()【】\[\]]/g,'');
+  }
+
+  $('btn2').addEventListener('click', function(){
+    var v = $('in2').value;
+    var n = norm(v);
+
+    if(!n){
+      $('tip2').textContent = '先写点什么吧～';
+      $('tip2').classList.add('err');
+      return;
+    }
+
+    rec.q2.tries++;
+    rec.q2.answers.push(v);
+    var hit = Q2_OK.indexOf(n) >= 0;
+
+    if(hit){
+      rec.q2.ok = true;
+      saveRec();
+      $('tip2').textContent = '答对啦！♡';
+      $('tip2').classList.remove('err');
+      $('in2').disabled = true;
+      setTimeout(function(){ go(3); }, 520);
+      return;
+    }
+
+    $('tip2').textContent = '答错了，再想想～（已错 ' + rec.q2.tries + ' 次）';
+    $('tip2').classList.add('err');
+    $('in2').value = '';
+    saveRec();
+
+    if(rec.q2.tries > 3){
+      showMsg('你是笨蛋嘛李湘', '都错 ' + rec.q2.tries + ' 次了…再想想嘛 ♡');
+    }
+  });
+
+  $('in2').addEventListener('keydown', function(e){
+    if(e.key === 'Enter') $('btn2').click();
+  });
+
+  /* ---------- 第 3 题 ---------- */
+  var timerId = null, left = LIMIT, started = 0;
+
+  function startTimer(){
+    if(timerId || rec.q3.ok || rec.q3.timeout) {
+      if(rec.q3.timeout) lockQ3();
+      return;
+    }
+    left = LIMIT;
+    started = Date.now();
+    paintTimer();
+    timerId = setInterval(function(){
+      left--;
+      paintTimer();
+      if(left <= 0){
+        clearInterval(timerId);
+        timerId = null;
+        timeUp();
+      }
+    }, 1000);
+  }
+
+  function paintTimer(){
+    $('ringNum').textContent = left;
+    $('timerText').textContent = '还剩 ' + left + ' 秒';
+    var deg = (left / LIMIT) * 360;
+    $('ring').style.setProperty('--deg', deg + 'deg');
+    $('ring').classList.toggle('warn', left <= 5);
+  }
+
+  function timeUp(){
+    rec.q3.timeout = true;
+    rec.q3.ok = false;
+    rec.q3.used = LIMIT;
+    saveRec();
+    lockQ3();
+    showMsg('你完了李湘', '20 秒到了，这题不能再答了～');
+  }
+
+  function lockQ3(){
+    $('in3').disabled = true;
+    $('btn3').style.display = 'none';
+    $('btnSkip3').style.display = 'inline-flex';
+    $('timerText').textContent = '时间到，已锁定';
+    $('ring').classList.add('warn');
+  }
+
+  $('btn3').addEventListener('click', function(){
+    var v = $('in3').value.replace(/[\s-]/g,'');
+
+    if(!v){
+      $('tip3').textContent = '先输入号码吧～';
+      $('tip3').classList.add('err');
+      return;
+    }
+
+    rec.q3.answer = $('in3').value;
+    rec.q3.used = LIMIT - left;
+
+    if(PHONES.indexOf(v) >= 0){
+      rec.q3.ok = true;
+      saveRec();
+      if(timerId){ clearInterval(timerId); timerId = null; }
+      $('tip3').textContent = '答对啦！♡';
+      $('tip3').classList.remove('err');
+      $('in3').disabled = true;
+      $('btn3').style.display = 'none';
+      setTimeout(function(){ go(4); }, 520);
+      return;
+    }
+
+    $('tip3').textContent = '不对哦，还有 ' + left + ' 秒';
+    $('tip3').classList.add('err');
+    saveRec();
+  });
+
+  $('in3').addEventListener('keydown', function(e){
+    if(e.key === 'Enter') $('btn3').click();
+  });
+
+  $('btnSkip3').addEventListener('click', function(){ go(4); });
+
+  /* ---------- 第 4 题：视频 ---------- */
+  var vid = $('vid');
+  vid.addEventListener('play', function(){
+    rec.q4.watched = true;
+    saveRec();
+  });
+
+  /* ---------- 记录 ---------- */
+  var pwdOkFlag = false;
+
+  $('recBtn').addEventListener('click', function(){
+    $('pwdInput').value = '';
+    $('pwdTip').textContent = '';
+    $('maskPwd').classList.add('show');
+    setTimeout(function(){ $('pwdInput').focus(); }, 200);
+  });
+
+  $('pwdCancel').addEventListener('click', function(){ $('maskPwd').classList.remove('show'); });
+  $('pwdOk').addEventListener('click', tryPwd);
+  $('pwdInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') tryPwd(); });
+
+  function tryPwd(){
+    if($('pwdInput').value.trim() === PASS){
+      $('maskPwd').classList.remove('show');
+      renderRec();
+      $('maskRec').classList.add('show');
+    }else{
+      $('pwdTip').textContent = '密码不对哦';
+      $('pwdInput').value = '';
+    }
+  }
+
+  $('recClose').addEventListener('click', function(){ $('maskRec').classList.remove('show'); });
+
+  function renderRec(){
+    var d = rec;
+    var html = '';
+
+    html += item('第 1 题 · 叫哥哥',
+      d.q1.called ? '叫了 ♡' : '还没叫',
+      d.q1.called,
+      d.q1.noClicks ? ('点了「不叫」' + d.q1.noClicks + ' 次') : '没有点「不叫」');
+
+    var q2ans = d.q2.answers.length
+      ? '你的回答：' + d.q2.answers.map(function(a){ return '「' + a + '」'; }).join('、')
+      : '还没有作答';
+    html += item('第 2 题 · 我住在哪里',
+      d.q2.ok ? '答对了' : ('答错 ' + d.q2.tries + ' 次'),
+      d.q2.ok, q2ans);
+
+    var q3state, q3ok;
+    if(d.q3.ok){
+      q3state = '答对了'; q3ok = true;
+    }else if(d.q3.timeout){
+      q3state = '超时未答'; q3ok = false;
+    }else{
+      q3state = '未作答'; q3ok = null;
+    }
+    var q3ans = d.q3.answer ? ('你的回答：「' + d.q3.answer + '」') : '还没有作答';
+    if(d.q3.used) q3ans += '（用时 ' + d.q3.used + ' 秒）';
+    html += item('第 3 题 · 我手机号是多少', q3state, q3ok, q3ans);
+
+    html += item('第 4 题 · 看完视频',
+      d.q4.watched ? '已经看了' : '还没看', d.q4.watched ? true : null, '');
+
+    $('recList').innerHTML = html;
+  }
+
+  function item(title, stateText, ok, extra){
+    var cls = ok === true ? 'ok' : (ok === false ? 'no' : 'na');
+    var mark = ok === true ? '✓' : (ok === false ? '✗' : '·');
+    return '<div class="rec-item">' +
+      '<div class="q">' + title + '</div>' +
+      '<div class="a"><span class="' + cls + '">' + mark + ' ' + stateText + '</span>' +
+      (extra ? '<br>' + extra : '') + '</div>' +
+      '</div>';
+  }
+
+  /* 如果这一页刷新过，恢复到之前的状态 */
+  (function restore(){
+    if(rec.q1.called && !rec.q2.ok){ go(2); }
+    else if(rec.q2.ok && !rec.q3.ok && !rec.q3.timeout){ go(3); }
+    else if(rec.q3.ok || rec.q3.timeout){ go(4); }
+  })();
+
+  window.addEventListener('resize', function(){
+    if(noBtn.dataset.moved && noBtn.style.display !== 'none'){
+      var r = noBtn.getBoundingClientRect();
+      if(r.right > window.innerWidth || r.bottom > window.innerHeight ||
+         r.left < 0 || r.top < 0){
+        noBtn.style.left = '20px';
+        noBtn.style.top = '20px';
+      }
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
