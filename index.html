@@ -142,6 +142,40 @@
   }
   #recBtn:active{transform:scale(.96)}
 
+  /* 进站密码门 */
+  .gate{
+    position:fixed;inset:0;z-index:999;
+    background:linear-gradient(160deg,#ffeef6 0%,#f7e9ff 45%,#e9f4ff 100%);
+    display:flex;align-items:center;justify-content:center;
+    padding:24px;
+    transition:opacity .45s ease,visibility .45s;
+  }
+  .gate.hide{opacity:0;visibility:hidden;pointer-events:none}
+  .gate-box{
+    width:100%;max-width:350px;text-align:center;
+    background:rgba(255,255,255,.86);
+    border-radius:26px;padding:34px 24px 28px;
+    box-shadow:0 22px 55px rgba(190,120,175,.24);
+    backdrop-filter:blur(12px);
+  }
+  .gate-lock{font-size:54px;line-height:1;margin-bottom:10px;animation:bob 3s ease-in-out infinite}
+  .gate h2{
+    margin:0 0 6px;font-size:22px;font-weight:800;
+    background:linear-gradient(120deg,#ff7fb6,#a97bff 70%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .gate p{margin:0 0 20px;font-size:14px;color:#9b7d92}
+  .gate input{margin-bottom:16px;text-align:center;letter-spacing:2px}
+  .gate .btn{width:100%}
+  .shake{animation:shake .4s}
+  @keyframes shake{
+    0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-10px)}
+    40%{transform:translateX(9px)}
+    60%{transform:translateX(-6px)}
+    80%{transform:translateX(4px)}
+  }
+
   /* 弹窗 */
   .mask{
     position:fixed;inset:0;z-index:100;
@@ -201,6 +235,18 @@
 <div class="blob b2"></div>
 
 <button id="recBtn">📖 记录</button>
+
+<!-- 进站密码门 -->
+<div class="gate" id="gate">
+  <div class="gate-box">
+    <div class="gate-lock">🔒</div>
+    <h2>暗号</h2>
+    <p>对上了才准进来哦 ♡</p>
+    <input type="password" id="gatePwd" placeholder="请输入暗号" inputmode="numeric" autocomplete="off">
+    <button class="btn" id="gateBtn">进入</button>
+    <div class="tip err" id="gateTip"></div>
+  </div>
+</div>
 
 <main class="card">
 
@@ -323,6 +369,34 @@
   }
 
   var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- 进站密码门（最前面挡住） ---------- */
+  var GATE_PWD = '07101222';
+  var gateEl = $('gate');
+
+  function unlockGate(){
+    gateEl.classList.add('hide');
+    document.body.classList.add('unlocked');
+  }
+  function tryGate(){
+    var v = $('gatePwd').value.trim();
+    if(v === GATE_PWD){
+      try{ sessionStorage.setItem('lx_gate','1'); }catch(e){}
+      unlockGate();
+    }else{
+      $('gateTip').textContent = '暗号不对，再想想～';
+      gateEl.classList.add('shake');
+      setTimeout(function(){ gateEl.classList.remove('shake'); }, 420);
+      $('gatePwd').value = '';
+    }
+  }
+  $('gateBtn').addEventListener('click', tryGate);
+  $('gatePwd').addEventListener('keydown', function(e){
+    if(e.key === 'Enter') tryGate();
+  });
+  try{
+    if(sessionStorage.getItem('lx_gate') === '1') unlockGate();
+  }catch(e){}
 
   /* ---------- 背景漂浮小心心 ---------- */
   (function hearts(){
